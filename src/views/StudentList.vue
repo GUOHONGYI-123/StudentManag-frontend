@@ -1,39 +1,20 @@
 <script setup>
-import { ref, computed, nextTick } from 'vue'
+import { ref, nextTick } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import request from '@/utils/request'
 
 // ===== 数据 =====
 // 学生数据直接写在这里（刷新页面会恢复成这几条）
-const students = ref([
-  { id: 1, studentId: 'S2026001', name: 'Alice Smith', sex: 'Female', age: 18, className: 'Class 1' },
-  { id: 2, studentId: 'S2026002', name: 'Bob Johnson', sex: 'Male', age: 19, className: 'Class 2' },
-  { id: 3, studentId: 'S2026003', name: 'Cathy Brown', sex: 'Female', age: 20, className: 'Class 3' },
-  { id: 4, studentId: 'S2026004', name: 'David Lee', sex: 'Male', age: 21, className: 'Class 1' },
-  { id: 5, studentId: 'S2026005', name: 'Emma Wang', sex: 'Female', age: 22, className: 'Class 2' },
-  { id: 6, studentId: 'S2026006', name: 'Frank Zhang', sex: 'Male', age: 18, className: 'Class 3' },
-  { id: 7, studentId: 'S2026007', name: 'Grace Smith', sex: 'Female', age: 19, className: 'Class 1' },
-  { id: 8, studentId: 'S2026008', name: 'Henry Johnson', sex: 'Male', age: 20, className: 'Class 2' }
-])
+const students = ref([])
+  
 
 // ----- 搜索 -----
 const keyword = ref('')      // 输入框里打的字
-const searchName = ref('')   // 点了 Search 之后，真正拿去过滤的名字
 
 // ----- 分页 -----
 const currentPage = ref(1)   // 当前第几页
-const pageSize = 5           // 每页几条
-
-// computed：根据别的数据“算”出来的数据，别的数据一变，它自动重新算
-// 第一步：按名字过滤
-const filteredList = computed(() => {
-  return students.value.filter(s => s.name.toLowerCase().includes(searchName.value.toLowerCase()))
-})
-
-// 第二步：从过滤结果里切出当前这一页（比如第 2 页就是第 5~9 条）
-const pageList = computed(() => {
-  const start = (currentPage.value - 1) * pageSize
-  return filteredList.value.slice(start, start + pageSize)
-})
+const total = ref(0)
+const pageSize = 20           // 每页几条
 
 // ----- 弹窗 -----
 const dialogVisible = ref(false)   // 弹窗开没开
@@ -54,7 +35,6 @@ const rules = {
 // ===== 函数 =====
 // 点“Search”
 function handleSearch() {
-  searchName.value = keyword.value
   currentPage.value = 1          // 搜索后回到第一页
 }
 
@@ -92,13 +72,9 @@ async function handleSave() {
 
   if (form.value.id) {
     // 编辑：按 id 找到原来那条，换掉
-    const i = students.value.findIndex(s => s.id === form.value.id)
-    students.value[i] = { ...form.value }
     ElMessage.success('Updated successfully')
   } else {
     // 新增：算一个新 id，加到数组末尾
-    const newId = Math.max(0, ...students.value.map(s => s.id)) + 1
-    students.value.push({ ...form.value, id: newId })
     ElMessage.success('Created successfully')
   }
   dialogVisible.value = false
@@ -116,13 +92,8 @@ async function handleDelete(row) {
     return      // 点了 No 或叉，直接结束，不删
   }
 
-  students.value = students.value.filter(s => s.id !== row.id)
   ElMessage.success('Deleted successfully')
 
-  // 如果把最后一页删空了，就退回上一页
-  if (pageList.value.length === 0 && currentPage.value > 1) {
-    currentPage.value--
-  }
 }
 </script>
 
@@ -137,7 +108,7 @@ async function handleDelete(row) {
     </div>
 
     <!-- 第二块：表格，显示的是“当前这一页”的数据 -->
-    <el-table :data="pageList" border>
+    <el-table :data="students" border>
       <el-table-column prop="studentId" label="Student ID" />
       <el-table-column prop="name" label="Name" />
       <el-table-column prop="sex" label="Sex" width="100" />
@@ -155,7 +126,7 @@ async function handleDelete(row) {
     <el-pagination
       v-model:current-page="currentPage"
       :page-size="pageSize"
-      :total="filteredList.length"
+      :total="total"
       layout="total, prev, pager, next"
       background
       style="margin-top: 16px"

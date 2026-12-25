@@ -26,7 +26,7 @@ function logout() {
 
     <div class="right">
       <div class="header">
-        <span>Hello, admin</span>
+        <span>Hello, Admin</span>
         <el-button @click="logout">Logout</el-button>
       </div>
       <div class="main">
@@ -61,6 +61,7 @@ body {
   font-weight: bold;
   color: #409eff;
   border-bottom: 1px solid #e4e7ed;
+  font-size:13px;
 }
 
 /* 侧边栏里的每个链接 */

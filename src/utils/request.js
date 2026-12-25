@@ -5,4 +5,4 @@ const request = axios.create({
   timeout: 5000
 })
 
-export default export  // 空2：把上面做好的东西交出去
+export default request  // 空2：把上面做好的东西交出去

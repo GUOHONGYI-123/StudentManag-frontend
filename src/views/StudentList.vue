@@ -1,5 +1,5 @@
 <script setup>
-import { ref, nextTick } from 'vue'
+import { ref, nextTick,onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import request from '@/utils/request'
 
@@ -37,6 +37,16 @@ const rules = {
 function handleSearch() {
   currentPage.value = 1          // 搜索后回到第一页
 }
+
+async function loadStudent(){
+  const res=await request.get('/students');
+  students.value=res.data.data.rows
+  total.value=res.data.data.total
+}
+
+onMounted(()=>{
+  loadStudent()
+})
 
 // 点“Reset”
 function handleReset() {
@@ -109,11 +119,11 @@ async function handleDelete(row) {
 
     <!-- 第二块：表格，显示的是“当前这一页”的数据 -->
     <el-table :data="students" border>
-      <el-table-column prop="studentId" label="Student ID" />
+      <el-table-column prop="id" label="Student ID" />
       <el-table-column prop="name" label="Name" />
-      <el-table-column prop="sex" label="Sex" width="100" />
+      <el-table-column prop="gender" label="Sex" width="100" />
       <el-table-column prop="age" label="Age" width="80" />
-      <el-table-column prop="className" label="Class" />
+      <el-table-column prop="classId" label="Class" />
       <el-table-column label="Actions" width="180">
         <template #default="scope">
           <el-button type="primary" size="small" @click="handleEdit(scope.row)">Edit</el-button>

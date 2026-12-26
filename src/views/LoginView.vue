@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
+import request from '@/utils/request'
 
 const router = useRouter()
 
@@ -19,15 +20,16 @@ async function handleLogin() {
   } catch {
     return
   }
-
-  // 账号密码直接写死在这里判断
-  if (form.value.username === 'admin' && form.value.password === '123456') {
-    localStorage.setItem('isLogin', 'yes')   // 记住“已登录”
-    ElMessage.success('Welcome back!')
-    router.push('/students')
-  } else {
-    ElMessage.error('Wrong username or password')
-  }
+  const res=await request.post('/login',form.value)
+  if(res.data.code===200){
+      localStorage.setItem('isLogin','yes')
+      ElMessage.success('Login successfully')
+      router.push('/students')
+    }
+    else{
+      ElMessage.error('Login failed')
+    }
+  formRef.value?.clearValidate()
 }
 </script>
 
@@ -38,10 +40,10 @@ async function handleLogin() {
 
       <el-form ref="formRef" :model="form" :rules="rules" label-width="90px">
         <el-form-item label="Username" prop="username">
-          <el-input v-model="form.username" placeholder="admin" />
+          <el-input v-model="form.username" placeholder="Please enter Username" />
         </el-form-item>
         <el-form-item label="Password" prop="password">
-          <el-input v-model="form.password" type="password" placeholder="123456" show-password />
+          <el-input v-model="form.password" type="password" placeholder="Please enter Password" show-password />
         </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="handleLogin">Sign in</el-button>

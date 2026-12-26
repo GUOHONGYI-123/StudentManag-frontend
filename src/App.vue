@@ -1,5 +1,6 @@
 <script setup>
 import { useRoute, useRouter } from 'vue-router'
+import request from './utils/request'
 
 const route = useRoute()     // 当前在哪个页面（用 route.path 看地址）
 const router = useRouter()   // 用来跳转页面

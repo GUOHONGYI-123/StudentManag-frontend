@@ -14,7 +14,7 @@ const keyword = ref('')      // 输入框里打的字
 // ----- 分页 -----
 const currentPage = ref(1)   // 当前第几页
 const total = ref(0)
-const pageSize = ref(5)           // 每页几条
+const pageSize = ref(10)           // 每页几条
 
 // ----- 弹窗 -----
 const dialogVisible = ref(false)   // 弹窗开没开

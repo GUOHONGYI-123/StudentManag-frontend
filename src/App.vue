@@ -27,7 +27,6 @@ function logout() {
 
     <div class="right">
       <div class="header">
-        <span>Hello, Admin</span>
         <el-button @click="logout">Logout</el-button>
       </div>
       <div class="main">
@@ -90,7 +89,7 @@ body {
   border-bottom: 1px solid #e4e7ed;
   display: flex;
   align-items: center;
-  justify-content: space-between;   /* 标题在左，按钮在右 */
+  justify-content: flex-end;   /* 标题在左，按钮在右 */
 }
 
 .main {
